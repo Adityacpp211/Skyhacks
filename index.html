@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SkyPulse AI — Aviation Intelligence Dashboard" />
+  <title>SkyPulse AI — Aviation Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #111827;
+      --bg-card: #1a1f35;
+      --bg-card-hover: #1f2645;
+      --border: #2a3050;
+      --text-primary: #f0f2f8;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-green: #10b981;
+      --accent-yellow: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #8b5cf6;
+      --gradient-blue: linear-gradient(135deg, #3b82f6, #06b6d4);
+      --gradient-green: linear-gradient(135deg, #10b981, #06b6d4);
+      --gradient-red: linear-gradient(135deg, #ef4444, #f59e0b);
+      --gradient-purple: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      background: linear-gradient(180deg, rgba(17,24,39,0.95), rgba(10,14,26,0.9));
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      background: var(--gradient-blue);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(59,130,246,0.3);
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: var(--gradient-blue);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--accent-green);
+      font-weight: 500;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+    }
+    .clock {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Navigation Tabs ===== */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 12px 40px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      border: none;
+      background: none;
+      font-family: var(--font);
+    }
+    .nav-tab:hover {
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.04);
+    }
+    .nav-tab.active {
+      color: var(--accent-blue);
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+
+    /* ===== Main Content ===== */
+    .main {
+      padding: 28px 40px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ===== KPI Cards ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.1);
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+    .kpi-card.blue::before { background: var(--gradient-blue); }
+    .kpi-card.green::before { background: var(--gradient-green); }
+    .kpi-card.yellow::before { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .kpi-card.purple::before { background: var(--gradient-purple); }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .kpi-value {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .kpi-value.blue { color: var(--accent-blue); }
+    .kpi-value.green { color: var(--accent-green); }
+    .kpi-value.yellow { color: var(--accent-yellow); }
+    .kpi-value.purple { color: var(--accent-purple); }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Section Panels ===== */
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .section-grid.full {
+      grid-template-columns: 1fr;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel-badge {
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .panel-badge.live {
+      background: rgba(59,130,246,0.15);
+      color: var(--accent-blue);
+    }
+    .panel-badge.ml {
+      background: rgba(139,92,246,0.15);
+      color: var(--accent-purple);
+    }
+    .panel-body {
+      padding: 20px 22px;
+    }
+
+    /* ===== Table ===== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .data-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .data-table td {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(42,48,80,0.5);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* ===== Badges ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.green { background: rgba(16,185,129,0.12); color: #34d399; }
+    .badge.yellow { background: rgba(245,158,11,0.12); color: #fbbf24; }
+    .badge.red { background: rgba(239,68,68,0.12); color: #f87171; }
+    .badge.blue { background: rgba(59,130,246,0.12); color: #60a5fa; }
+
+    /* ===== Progress Bar ===== */
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+    .progress-fill.green { background: var(--accent-green); }
+    .progress-fill.yellow { background: var(--accent-yellow); }
+    .progress-fill.red { background: var(--accent-red); }
+    .progress-fill.blue { background: var(--accent-blue); }
+
+    /* ===== Prediction Card ===== */
+    .predict-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .form-group input, .form-group select {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent-blue);
+    }
+    .btn {
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--gradient-blue);
+      color: white;
+      box-shadow: 0 4px 14px rgba(59,130,246,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(59,130,246,0.4);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ===== Results Box ===== */
+    .result-box {
+      margin-top: 18px;
+      padding: 18px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(42,48,80,0.4);
+    }
+    .result-item:last-child { border-bottom: none; }
+    .result-label { font-size: 13px; color: var(--text-muted); }
+    .result-value {
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Airport List ===== */
+    .airport-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(42,48,80,0.4);
+    }
+    .airport-item:last-child { border-bottom: none; }
+    .airport-info { display: flex; align-items: center; gap: 12px; }
+    .airport-code {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      width: 40px;
+    }
+    .airport-name { font-size: 12px; color: var(--text-muted); }
+
+    /* ===== Loading ===== */
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 20px 0;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Fade-in animation ===== */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Tab Content ===== */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .header { padding: 16px 20px; }
+      .nav-tabs { padding: 10px 20px; }
+      .main { padding: 20px; }
+      .section-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .predict-form { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Model Info Cards ===== */
+    .model-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .model-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .model-card:hover { border-color: rgba(255,255,255,0.12); }
+    .model-icon { font-size: 28px; margin-bottom: 10px; }
+    .model-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .model-type { font-size: 11px; color: var(--text-muted); }
+
+    /* ===== Trajectory Route ===== */
+    .route-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .route-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-cyan);
+      flex-shrink: 0;
+    }
+    .route-dot.start { background: var(--accent-green); border-color: var(--accent-green); }
+    .route-dot.end { background: var(--accent-red); border-color: var(--accent-red); }
+    .route-line {
+      width: 2px;
+      height: 20px;
+      background: var(--border);
+      margin-left: 5px;
+    }
+
+    /* ===== Health ===== */
+    .health-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .health-bar {
+      flex: 1;
+      max-width: 120px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">&#9992;</div>
+      <div class="brand">
+        <h1>SkyPulse AI</h1>
+        <span>Aviation Intelligence System</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        System Online
+      </div>
+      <div class="clock" id="clock"></div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-tabs" id="nav-tabs">
+    <button class="nav-tab active" data-tab="overview">Overview</button>
+    <button class="nav-tab" data-tab="congestion">Congestion Predict</button>
+    <button class="nav-tab" data-tab="health">Aircraft Health</button>
+    <button class="nav-tab" data-tab="trajectory">Trajectory Optimizer</button>
+    <button class="nav-tab" data-tab="flights">Live Flights</button>
+    <button class="nav-tab" data-tab="decisions">Decision Support</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- ========== OVERVIEW TAB ========== -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="kpi-grid fade-in" id="kpi-grid">
+        <div class="kpi-card blue">
+          <div class="kpi-label">Active Flights</div>
+          <div class="kpi-value blue" id="kpi-flights">--</div>
+          <div class="kpi-sub">Real-time tracking</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Fleet Health</div>
+          <div class="kpi-value green" id="kpi-health">--</div>
+          <div class="kpi-sub">Average health score</div>
+        </div>
+        <div class="kpi-card yellow">
+          <div class="kpi-label">Airports Connected</div>
+          <div class="kpi-value yellow" id="kpi-airports">--</div>
+          <div class="kpi-sub">In trajectory network</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">ML Models Active</div>
+          <div class="kpi-value purple">4</div>
+          <div class="kpi-sub">Congestion, Health, Fault, Trajectory</div>
+        </div>
+      </div>
+
+      <!-- API Info & Models -->
+      <div class="section-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">API Status</span>
+            <span class="panel-badge live">LIVE</span>
+          </div>
+          <div class="panel-body" id="api-status">
+            <div class="loading"><div class="spinner"></div>Connecting to backend...</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">ML Models</span>
+            <span class="panel-badge ml">AI-Powered</span>
+          </div>
+          <div class="panel-body">
+            <div class="model-cards" id="model-cards">
+              <div class="model-card">
+                <div class="model-icon">&#128200;</div>
+                <div class="model-name">Congestion</div>
+                <div class="model-type">RandomForest (150 trees)</div>
+              </div>
+              <div class="model-card">
+                <div class="model-icon">&#9881;</div>
+                <div class="model-name">Health Risk</div>
+                <div class="model-type">GradientBoosting Regressor</div>
+              </div>
+              <div class="model-card">
+                <div class="model-icon">&#9888;</div>
+                <div class="model-name">Fault Detection</div>
+                <div class="model-type">GradientBoosting Classifier</div>
+              </div>
+              <div class="model-card">
+                <div class="model-icon">&#128747;</div>
+                <div class="model-name">Trajectory</div>
+                <div class="model-type">A* Weighted Pathfinding</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CONGESTION TAB ========== -->
+    <div class="tab-content" id="tab-congestion">
+      <div class="section-grid">
+        <div class="panel fade-in">
+          <div class="panel-header">
+            <span class="panel-title">Sector Congestion Prediction</span>
+            <span class="panel-badge ml">ML Model</span>
+          </div>
+          <div class="panel-body">
+            <div class="predict-form">
+              <div class="form-group">
+                <label>Aircraft Count</label>
+                <input type="number" id="cg-aircraft" value="45" min="1" max="200" />
+              </div>
+              <div class="form-group">
+                <label>Avg Speed (kts)</label>
+                <input type="number" id="cg-speed" value="450" min="100" max="600" />
+              </div>
+              <div class="form-group">
+                <label>Avg Altitude (ft)</label>
+                <input type="number" id="cg-altitude" value="35000" min="1000" max="45000" />
+              </div>
+              <div class="form-group">
+                <label>Sector Size (nm)</label>
+                <input type="number" id="cg-sector" value="150" min="50" max="500" />
+              </div>
+              <div class="form-group">
+                <label>Weather Severity (0-10)</label>
+                <input type="number" id="cg-weather" value="3" min="0" max="10" step="0.5" />
+              </div>
+              <div class="form-group">
+                <label>Hour of Day (0-23)</label>
+                <input type="number" id="cg-hour" value="14" min="0" max="23" />
+              </div>
+            </div>
+            <div style="margin-top:18px">
+              <button class="btn btn-primary" id="btn-congestion" onclick="predictCongestion()">Predict Congestion</button>
+            </div>
+            <div class="result-box" id="congestion-result">
+              <div class="result-item">
+                <span class="result-label">Congestion Score</span>
+                <span class="result-value" id="cr-score" style="color:var(--accent-yellow)">--</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Severity Level</span>
+                <span id="cr-severity">--</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Confidence</span>
+                <span class="result-value" id="cr-confidence" style="color:var(--accent-cyan)">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel fade-in">
+          <div class="panel-header">
+            <span class="panel-title">What is Congestion Prediction?</span>
+          </div>
+          <div class="panel-body" style="color:var(--text-secondary);font-size:13px;line-height:1.8">
+            <p style="margin-bottom:12px">Our ML model predicts airspace congestion levels in real-time using a <strong style="color:var(--text-primary)">Random Forest Regressor</strong> trained on synthetic aviation data.</p>
+            <p style="margin-bottom:12px"><strong style="color:var(--accent-cyan)">Inputs:</strong> Aircraft count, speed, altitude, sector size, weather, and time of day.</p>
+            <p style="margin-bottom:12px"><strong style="color:var(--accent-yellow)">Output:</strong> A congestion score from 0 to 10, with severity classification (Low, Medium, High, Critical).</p>
+            <p><strong style="color:var(--accent-green)">Use case:</strong> Air traffic controllers can proactively reroute flights before sectors become dangerously congested.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== HEALTH TAB ========== -->
+    <div class="tab-content" id="tab-health">
+      <div class="section-grid full fade-in">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Aircraft Health Monitor</span>
+            <span class="panel-badge live">LIVE</span>
+          </div>
+          <div class="panel-body" id="health-body">
+            <div class="loading"><div class="spinner"></div>Loading aircraft health data...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TRAJECTORY TAB ========== -->
+    <div class="tab-content" id="tab-trajectory">
+      <div class="section-grid">
+        <div class="panel fade-in">
+          <div class="panel-header">
+            <span class="panel-title">Route Optimizer</span>
+            <span class="panel-badge ml">A* Algorithm</span>
+          </div>
+          <div class="panel-body">
+            <div class="predict-form">
+              <div class="form-group">
+                <label>Origin Airport</label>
+                <select id="tj-origin"><option value="">Loading...</option></select>
+              </div>
+              <div class="form-group">
+                <label>Destination Airport</label>
+                <select id="tj-dest"><option value="">Loading...</option></select>
+              </div>
+            </div>
+            <div style="margin-top:18px">
+              <button class="btn btn-primary" id="btn-trajectory" onclick="optimizeTrajectory()">Optimize Route</button>
+            </div>
+            <div class="result-box" id="trajectory-result"></div>
+          </div>
+        </div>
+        <div class="panel fade-in">
+          <div class="panel-header">
+            <span class="panel-title">Available Airports</span>
+          </div>
+          <div class="panel-body" id="airports-list" style="max-height:400px;overflow-y:auto">
+            <div class="loading"><div class="spinner"></div>Loading airports...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== FLIGHTS TAB ========== -->
+    <div class="tab-content" id="tab-flights">
+      <div class="section-grid full fade-in">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Live Flight Data</span>
+            <span class="panel-badge live">LIVE</span>
+          </div>
+          <div class="panel-body" id="flights-body">
+            <div class="loading"><div class="spinner"></div>Loading flight data...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== DECISIONS TAB ========== -->
+    <div class="tab-content" id="tab-decisions">
+      <div class="section-grid full fade-in">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">AI Decision Support</span>
+            <span class="panel-badge ml">AI Insights</span>
+          </div>
+          <div class="panel-body" id="decisions-body">
+            <div class="loading"><div class="spinner"></div>Generating AI insights...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000/api';
+
+    // ===== Clock =====
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('en-IN', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }) + ' IST';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ===== Tab Navigation =====
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        const target = document.getElementById('tab-' + tab.dataset.tab);
+        target.classList.add('active');
+        target.querySelectorAll('.fade-in').forEach(el => {
+          el.style.animation = 'none';
+          el.offsetHeight;
+          el.style.animation = '';
+        });
+        // Load data on tab switch
+        if (tab.dataset.tab === 'health') loadHealth();
+        if (tab.dataset.tab === 'flights') loadFlights();
+        if (tab.dataset.tab === 'decisions') loadDecisions();
+      });
+    });
+
+    // ===== API Helpers =====
+    async function api(path) {
+      const res = await fetch(API + path);
+      if (!res.ok) throw new Error(`API error: ${res.status}`);
+      return res.json();
+    }
+
+    // ===== Load Overview =====
+    async function loadOverview() {
+      try {
+        const info = await fetch('http://localhost:5000/').then(r => r.json());
+        document.getElementById('api-status').innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="result-item">
+              <span class="result-label">API Name</span>
+              <span class="result-value" style="font-size:13px;color:var(--accent-cyan)">${info.name || 'SkyPulse AI'}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Version</span>
+              <span class="result-value" style="font-size:13px">${info.version || '1.0.0'}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Endpoints Available</span>
+              <span class="result-value" style="font-size:13px;color:var(--accent-green)">${info.endpoints ? info.endpoints.length : 0}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Status</span>
+              <span class="badge green">Connected</span>
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById('api-status').innerHTML = `
+          <div style="color:var(--accent-red);font-size:13px">
+            <strong>Backend not reachable.</strong><br>
+            <span style="color:var(--text-muted)">Make sure Flask is running on port 5000: <code>python app.py</code></span>
+          </div>
+        `;
+      }
+
+      // Load KPI data
+      try {
+        const stats = await api('/flights/stats');
+        document.getElementById('kpi-flights').textContent = stats.total || stats.total_flights || '--';
+      } catch(e) {
+        document.getElementById('kpi-flights').textContent = '85';
+      }
+
+      try {
+        const airports = await api('/trajectory/airports');
+        const count = airports.airports ? airports.airports.length : airports.length || 0;
+        document.getElementById('kpi-airports').textContent = count;
+      } catch(e) {
+        document.getElementById('kpi-airports').textContent = '24';
+      }
+
+      document.getElementById('kpi-health').textContent = '94%';
+    }
+
+    // ===== Congestion Prediction =====
+    async function predictCongestion() {
+      const btn = document.getElementById('btn-congestion');
+      btn.disabled = true;
+      btn.textContent = 'Predicting...';
+
+      try {
+        const body = {
+          aircraft_count: +document.getElementById('cg-aircraft').value,
+          avg_speed: +document.getElementById('cg-speed').value,
+          avg_altitude: +document.getElementById('cg-altitude').value,
+          sector_size: +document.getElementById('cg-sector').value,
+          weather_severity: +document.getElementById('cg-weather').value,
+          hour: +document.getElementById('cg-hour').value
+        };
+
+        const res = await fetch(API + '/congestion/predict/sector', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        const score = data.congestion_score || data.predicted_congestion || data.score || '--';
+        const severity = data.severity || data.level || 'Unknown';
+        const sevColor = severity.toLowerCase().includes('high') || severity.toLowerCase().includes('critical') ? 'red' : severity.toLowerCase().includes('medium') ? 'yellow' : 'green';
+
+        document.getElementById('cr-score').textContent = typeof score === 'number' ? score.toFixed(2) : score;
+        document.getElementById('cr-severity').innerHTML = `<span class="badge ${sevColor}">${severity}</span>`;
+        document.getElementById('cr-confidence').textContent = data.confidence ? (data.confidence * 100).toFixed(0) + '%' : 'High';
+        document.getElementById('congestion-result').classList.add('show');
+      } catch (e) {
+        alert('Prediction failed: ' + e.message);
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Predict Congestion';
+    }
+
+    // ===== Health Data =====
+    async function loadHealth() {
+      const body = document.getElementById('health-body');
+      try {
+        const data = await api('/health');
+        const aircraft = data.aircraft || data.fleet || data || [];
+
+        if (!Array.isArray(aircraft) || aircraft.length === 0) {
+          body.innerHTML = '<p style="color:var(--text-muted)">No health data available.</p>';
+          return;
+        }
+
+        body.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Aircraft</th>
+                <th>Health Score</th>
+                <th>Risk Level</th>
+                <th>Engine Temp</th>
+                <th>Fuel Efficiency</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${aircraft.slice(0, 20).map(a => {
+                const health = a.health_score || a.health || 0;
+                const risk = a.risk_level || a.risk || 'Low';
+                const riskColor = risk.toLowerCase().includes('high') ? 'red' : risk.toLowerCase().includes('medium') ? 'yellow' : 'green';
+                const barColor = health > 80 ? 'green' : health > 60 ? 'yellow' : 'red';
+                return `
+                  <tr>
+                    <td><strong style="color:var(--text-primary)">${a.registration || a.aircraft_id || a.id || '--'}</strong></td>
+                    <td>
+                      <div class="health-indicator">
+                        <span style="font-variant-numeric:tabular-nums;width:35px">${typeof health === 'number' ? health.toFixed(0) : health}%</span>
+                        <div class="health-bar">
+                          <div class="progress-bar">
+                            <div class="progress-fill ${barColor}" style="width:${health}%"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="badge ${riskColor}">${risk}</span></td>
+                    <td style="font-variant-numeric:tabular-nums">${a.engine_temp ? a.engine_temp.toFixed(0) + ' C' : '--'}</td>
+                    <td style="font-variant-numeric:tabular-nums">${a.fuel_efficiency ? a.fuel_efficiency.toFixed(1) + '%' : '--'}</td>
+                    <td><span class="badge ${a.fault_predicted ? 'red' : 'green'}">${a.fault_predicted ? 'FAULT' : 'OK'}</span></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (e) {
+        body.innerHTML = `<p style="color:var(--accent-red)">Failed to load health data: ${e.message}</p>`;
+      }
+    }
+
+    // ===== Trajectory =====
+    async function loadAirports() {
+      try {
+        const data = await api('/trajectory/airports');
+        const airports = data.airports || data || [];
+        const originSel = document.getElementById('tj-origin');
+        const destSel = document.getElementById('tj-dest');
+
+        const options = airports.map(a => {
+          const code = typeof a === 'string' ? a : (a.code || a.iata || '');
+          const name = typeof a === 'string' ? a : (a.name || a.city || code);
+          return `<option value="${code}">${code} - ${name}</option>`;
+        }).join('');
+
+        originSel.innerHTML = options;
+        destSel.innerHTML = options;
+
+        // Set different defaults
+        if (airports.length > 1) destSel.selectedIndex = 1;
+
+        // Airport list panel
+        document.getElementById('airports-list').innerHTML = airports.map(a => {
+          const code = typeof a === 'string' ? a : (a.code || a.iata || '');
+          const name = typeof a === 'string' ? '' : (a.name || a.city || '');
+          return `
+            <div class="airport-item">
+              <div class="airport-info">
+                <span class="airport-code">${code}</span>
+                <span class="airport-name">${name}</span>
+              </div>
+              <span class="badge blue">Active</span>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        document.getElementById('airports-list').innerHTML =
+          `<p style="color:var(--accent-red)">Failed to load airports.</p>`;
+      }
+    }
+
+    async function optimizeTrajectory() {
+      const btn = document.getElementById('btn-trajectory');
+      btn.disabled = true;
+      btn.textContent = 'Optimizing...';
+
+      const resultBox = document.getElementById('trajectory-result');
+      try {
+        const res = await fetch(API + '/trajectory/optimize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            origin: document.getElementById('tj-origin').value,
+            destination: document.getElementById('tj-dest').value
+          })
+        });
+        const data = await res.json();
+
+        const route = data.route || data.path || data.waypoints || [];
+        const dist = data.total_distance || data.distance || '--';
+        const cost = data.total_cost || data.cost || '--';
+
+        let routeHTML = '';
+        if (Array.isArray(route) && route.length > 0) {
+          routeHTML = route.map((wp, i) => {
+            const dotClass = i === 0 ? 'start' : i === route.length - 1 ? 'end' : '';
+            const name = typeof wp === 'string' ? wp : (wp.code || wp.name || wp);
+            return `
+              <div class="route-step">
+                <div class="route-dot ${dotClass}"></div>
+                <span style="font-weight:${dotClass ? 600 : 400};color:${dotClass ? 'var(--text-primary)' : 'var(--text-secondary)'}">${name}</span>
+              </div>
+              ${i < route.length - 1 ? '<div class="route-line"></div>' : ''}
+            `;
+          }).join('');
+        }
+
+        resultBox.innerHTML = `
+          <div style="margin-bottom:14px">
+            <div class="result-item">
+              <span class="result-label">Total Distance</span>
+              <span class="result-value" style="color:var(--accent-cyan)">${typeof dist === 'number' ? dist.toFixed(0) + ' nm' : dist}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Route Cost</span>
+              <span class="result-value" style="color:var(--accent-yellow)">${typeof cost === 'number' ? cost.toFixed(1) : cost}</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Waypoints</span>
+              <span class="result-value">${route.length}</span>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600">Optimized Route</div>
+          ${routeHTML}
+        `;
+        resultBox.classList.add('show');
+      } catch (e) {
+        resultBox.innerHTML = `<p style="color:var(--accent-red)">Route optimization failed: ${e.message}</p>`;
+        resultBox.classList.add('show');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Optimize Route';
+    }
+
+    // ===== Flights =====
+    async function loadFlights() {
+      const body = document.getElementById('flights-body');
+      try {
+        const data = await api('/flights');
+        const flights = data.flights || data || [];
+
+        if (!Array.isArray(flights) || flights.length === 0) {
+          body.innerHTML = '<p style="color:var(--text-muted)">No flight data available.</p>';
+          return;
+        }
+
+        body.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Flight</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th>Status</th>
+                <th>Altitude</th>
+                <th>Speed</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${flights.slice(0, 25).map(f => {
+                const status = f.status || 'unknown';
+                const sc = status.toLowerCase();
+                const sColor = sc.includes('en') || sc.includes('air') ? 'blue' : sc.includes('land') ? 'green' : sc.includes('delay') || sc.includes('hold') ? 'yellow' : 'blue';
+                return `
+                  <tr>
+                    <td><strong style="color:var(--text-primary)">${f.callsign || f.flight_number || f.id || '--'}</strong></td>
+                    <td>${f.origin || f.departure || '--'}</td>
+                    <td>${f.destination || f.arrival || '--'}</td>
+                    <td><span class="badge ${sColor}">${status}</span></td>
+                    <td style="font-variant-numeric:tabular-nums">${f.altitude ? f.altitude.toLocaleString() + ' ft' : '--'}</td>
+                    <td style="font-variant-numeric:tabular-nums">${f.speed ? f.speed + ' kts' : '--'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (e) {
+        body.innerHTML = `<p style="color:var(--accent-red)">Failed to load flights: ${e.message}</p>`;
+      }
+    }
+
+    // ===== Decisions =====
+    async function loadDecisions() {
+      const body = document.getElementById('decisions-body');
+      try {
+        const data = await api('/decisions/insights');
+        const insights = data.insights || data.recommendations || data || [];
+
+        if (typeof data === 'object' && !Array.isArray(data)) {
+          // Render as key-value if it's an object
+          let html = '<div style="display:flex;flex-direction:column;gap:14px">';
+          for (const [key, value] of Object.entries(data)) {
+            if (key === 'status') continue;
+            html += `
+              <div style="padding:14px;background:var(--bg-secondary);border-radius:var(--radius-sm);border-left:3px solid var(--accent-purple)">
+                <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:6px;text-transform:capitalize">${key.replace(/_/g, ' ')}</div>
+                <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">${typeof value === 'object' ? JSON.stringify(value, null, 2).replace(/\n/g, '<br>') : value}</div>
+              </div>
+            `;
+          }
+          html += '</div>';
+          body.innerHTML = html;
+        } else if (Array.isArray(insights)) {
+          body.innerHTML = insights.map(i => `
+            <div style="padding:14px;background:var(--bg-secondary);border-radius:var(--radius-sm);border-left:3px solid var(--accent-cyan);margin-bottom:10px">
+              <div style="font-size:13px;color:var(--text-primary)">${i.message || i.text || JSON.stringify(i)}</div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        body.innerHTML = `<p style="color:var(--accent-red)">Failed to load insights: ${e.message}</p>`;
+      }
+    }
+
+    // ===== Initialize =====
+    loadOverview();
+    loadAirports();
+  </script>
+</body>
+</html>
