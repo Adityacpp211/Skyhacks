@@ -1,126 +1,239 @@
-"""Flight simulation and API route."""
 
-import random
-import math
+import time
+import requests
 from flask import Blueprint, jsonify
 
 flights_bp = Blueprint('flights', __name__)
 
-# Airport data
 AIRPORTS = {
-    'DXB': {'name': 'Dubai International', 'lat': 25.2532, 'lng': 55.3657, 'status': 'critical'},
-    'SZX': {'name': 'Shenzhen Bao\'an', 'lat': 22.6393, 'lng': 113.8107, 'status': 'severe'},
-    'CAN': {'name': 'Guangzhou Baiyun', 'lat': 23.3924, 'lng': 113.2988, 'status': 'severe'},
-    'BOM': {'name': 'Chhatrapati Shivaji', 'lat': 19.0896, 'lng': 72.8656, 'status': 'normal'},
-    'DEL': {'name': 'Indira Gandhi', 'lat': 28.5562, 'lng': 77.1000, 'status': 'normal'},
-    'TLV': {'name': 'Ben Gurion', 'lat': 32.0114, 'lng': 34.8867, 'status': 'elevated'},
-    'AUH': {'name': 'Abu Dhabi', 'lat': 24.4330, 'lng': 54.6511, 'status': 'elevated'},
-    'BAH': {'name': 'Bahrain', 'lat': 26.2708, 'lng': 50.6336, 'status': 'critical'},
-    'LHR': {'name': 'Heathrow', 'lat': 51.4700, 'lng': -0.4543, 'status': 'normal'},
-    'SIN': {'name': 'Changi', 'lat': 1.3644, 'lng': 103.9915, 'status': 'normal'},
-    'HKG': {'name': 'Hong Kong', 'lat': 22.3080, 'lng': 113.9185, 'status': 'moderate'},
-    'JFK': {'name': 'JFK', 'lat': 40.6413, 'lng': -73.7781, 'status': 'moderate'},
-    'FRA': {'name': 'Frankfurt', 'lat': 50.0379, 'lng': 8.5622, 'status': 'normal'},
-    'DOH': {'name': 'Hamad', 'lat': 25.2731, 'lng': 51.6081, 'status': 'elevated'},
-    'MCT': {'name': 'Muscat', 'lat': 23.5933, 'lng': 58.2844, 'status': 'normal'},
-    'IST': {'name': 'Istanbul', 'lat': 41.2753, 'lng': 28.7519, 'status': 'normal'},
-    'BKK': {'name': 'Suvarnabhumi', 'lat': 13.6900, 'lng': 100.7501, 'status': 'normal'},
-    'ICN': {'name': 'Incheon', 'lat': 37.4602, 'lng': 126.4407, 'status': 'normal'},
+    'DXB': {'name': 'Dubai International', 'lat': 25.2532, 'lng': 55.3657},
+    'SZX': {'name': 'Shenzhen Bao\'an', 'lat': 22.6393, 'lng': 113.8107},
+    'CAN': {'name': 'Guangzhou Baiyun', 'lat': 23.3924, 'lng': 113.2988},
+    'BOM': {'name': 'Chhatrapati Shivaji', 'lat': 19.0896, 'lng': 72.8656},
+    'DEL': {'name': 'Indira Gandhi', 'lat': 28.5562, 'lng': 77.1000},
+    'TLV': {'name': 'Ben Gurion', 'lat': 32.0114, 'lng': 34.8867},
+    'AUH': {'name': 'Abu Dhabi', 'lat': 24.4330, 'lng': 54.6511},
+    'BAH': {'name': 'Bahrain', 'lat': 26.2708, 'lng': 50.6336},
+    'LHR': {'name': 'Heathrow', 'lat': 51.4700, 'lng': -0.4543},
+    'SIN': {'name': 'Changi', 'lat': 1.3644, 'lng': 103.9915},
+    'HKG': {'name': 'Hong Kong', 'lat': 22.3080, 'lng': 113.9185},
+    'JFK': {'name': 'JFK', 'lat': 40.6413, 'lng': -73.7781},
+    'FRA': {'name': 'Frankfurt', 'lat': 50.0379, 'lng': 8.5622},
+    'DOH': {'name': 'Hamad', 'lat': 25.2731, 'lng': 51.6081},
+    'MCT': {'name': 'Muscat', 'lat': 23.5933, 'lng': 58.2844},
+    'IST': {'name': 'Istanbul', 'lat': 41.2753, 'lng': 28.7519},
+    'BKK': {'name': 'Suvarnabhumi', 'lat': 13.6900, 'lng': 100.7501},
+    'ICN': {'name': 'Incheon', 'lat': 37.4602, 'lng': 126.4407},
+    'SFO': {'name': 'San Francisco', 'lat': 37.6213, 'lng': -122.3790},
+    'LAX': {'name': 'Los Angeles', 'lat': 33.9425, 'lng': -118.4081},
+    'CDG': {'name': 'Charles de Gaulle', 'lat': 49.0097, 'lng': 2.5479},
+    'NRT': {'name': 'Narita', 'lat': 35.7720, 'lng': 140.3929},
+    'KUL': {'name': 'Kuala Lumpur', 'lat': 2.7456, 'lng': 101.7099},
+    'BLR': {'name': 'Kempegowda', 'lat': 13.1979, 'lng': 77.7063},
 }
 
-AIRLINES = ['Emirates', 'Qatar Airways', 'Etihad', 'Air India', 'IndiGo',
-            'British Airways', 'Lufthansa', 'Cathay Pacific', 'Singapore Airlines',
-            'Turkish Airlines', 'ANA', 'Korean Air', 'American Airlines']
-
-AIRCRAFT = ['B777-300ER', 'B787-9', 'A380-800', 'A350-900', 'A320neo', 'B737-800']
-
-# Stored flights
-_flights = []
+_cache = {
+    'flights': [],
+    'last_fetch': 0,
+    'stale': False,
+    'error': None,
+}
 
 
-def _init_flights(count=85):
-    """Generate initial fleet of flights."""
-    global _flights
-    _flights = []
-    codes = list(AIRPORTS.keys())
-    
-    for i in range(count):
-        origin = random.choice(codes)
-        dest = random.choice([c for c in codes if c != origin])
-        progress = random.uniform(0.05, 0.95)
-        
-        o = AIRPORTS[origin]
-        d = AIRPORTS[dest]
-        lat = o['lat'] + (d['lat'] - o['lat']) * progress + random.uniform(-0.5, 0.5)
-        lng = o['lng'] + (d['lng'] - o['lng']) * progress + random.uniform(-0.5, 0.5)
-        
-        status = random.choices(
-            ['enroute', 'enroute', 'enroute', 'landing', 'takeoff', 'holding', 'diverted'],
-            weights=[40, 30, 20, 5, 3, 1, 1]
-        )[0]
-        if dest == 'DXB' and progress > 0.7:
-            status = 'holding'
-        
-        alt = {'enroute': random.randint(28000, 42000), 'landing': random.randint(2000, 10000),
-               'takeoff': random.randint(1000, 8000), 'holding': random.randint(8000, 15000),
-               'diverted': random.randint(20000, 35000)}
-        
-        _flights.append({
-            'id': i,
-            'callsign': f"{random.choice(['EK','QR','EY','AI','BA','LH','CX','SQ','TK','AA'])}{random.randint(100,999)}",
-            'airline': random.choice(AIRLINES),
-            'aircraft': random.choice(AIRCRAFT),
-            'origin': origin, 'destination': dest,
-            'lat': lat, 'lng': lng,
-            'altitude': alt.get(status, 35000),
-            'speed': random.randint(380, 560) if status == 'enroute' else random.randint(140, 300),
-            'heading': random.uniform(0, 360),
-            'status': status,
-            'progress': progress,
-            'fuel_remaining': random.randint(20, 95),
-        })
-    return _flights
+def _get_config():
+    from config import (
+        AVIATIONSTACK_API_KEY,
+        AVIATIONSTACK_BASE_URL,
+        FLIGHT_CACHE_TTL,
+    )
+    return AVIATIONSTACK_API_KEY, AVIATIONSTACK_BASE_URL, FLIGHT_CACHE_TTL
 
 
-def _update_flights():
-    """Update flight positions."""
-    for f in _flights:
-        if f['status'] == 'enroute':
-            o = AIRPORTS.get(f['origin'], {})
-            d = AIRPORTS.get(f['destination'], {})
-            if o and d:
-                f['progress'] = min(f['progress'] + random.uniform(0.001, 0.004), 0.99)
-                f['lat'] = o['lat'] + (d['lat'] - o['lat']) * f['progress']
-                f['lng'] = o['lng'] + (d['lng'] - o['lng']) * f['progress']
-        elif f['status'] == 'holding':
-            f['lat'] += random.uniform(-0.02, 0.02)
-            f['lng'] += random.uniform(-0.02, 0.02)
-        f['speed'] += random.randint(-5, 5)
-        f['altitude'] += random.randint(-100, 100)
+def _estimate_position(dep_iata, arr_iata, status):
+    dep = AIRPORTS.get(dep_iata)
+    arr = AIRPORTS.get(arr_iata)
+    if not dep or not arr:
+        return None, None
+
+    status_progress = {
+        'scheduled': 0.0,
+        'active': 0.5,
+        'landed': 1.0,
+        'cancelled': 0.0,
+        'incident': 0.5,
+        'diverted': 0.6,
+    }
+    progress = status_progress.get(status, 0.5)
+
+    lat = dep['lat'] + (arr['lat'] - dep['lat']) * progress
+    lng = dep['lng'] + (arr['lng'] - dep['lng']) * progress
+    return round(lat, 4), round(lng, 4)
 
 
-# Init on module load
-_init_flights()
+def _map_status(api_status):
+    mapping = {
+        'scheduled': 'scheduled',
+        'active': 'enroute',
+        'landed': 'landed',
+        'cancelled': 'cancelled',
+        'incident': 'incident',
+        'diverted': 'diverted',
+    }
+    return mapping.get(api_status, api_status or 'unknown')
+
+
+def _transform_flight(raw, index):
+    dep = raw.get('departure') or {}
+    arr = raw.get('arrival') or {}
+    airline = raw.get('airline') or {}
+    flight = raw.get('flight') or {}
+    aircraft = raw.get('aircraft') or {}
+    live = raw.get('live') or {}
+
+    dep_iata = dep.get('iata') or ''
+    arr_iata = arr.get('iata') or ''
+    api_status = raw.get('flight_status') or 'active'
+
+    if live and live.get('latitude') is not None:
+        lat = round(live['latitude'], 4)
+        lng = round(live['longitude'], 4)
+        altitude_m = live.get('altitude') or 0
+        altitude_ft = round(altitude_m * 3.28084)
+        speed_kmh = live.get('speed_horizontal') or 0
+        speed_kts = round(speed_kmh * 0.539957)
+        heading = round(live.get('direction') or 0, 1)
+        is_ground = live.get('is_ground', False)
+    else:
+        lat, lng = _estimate_position(dep_iata, arr_iata, api_status)
+        altitude_ft = 35000 if api_status == 'active' else 0
+        speed_kts = 450 if api_status == 'active' else 0
+        heading = 0
+        is_ground = api_status in ('scheduled', 'landed', 'cancelled')
+
+    return {
+        'id': index,
+        'callsign': flight.get('iata') or flight.get('icao') or (f"{airline.get('iata', 'XX')}{flight.get('number', '')}" if flight.get('number') else f"FL{index:03d}"),
+        'flight_number': flight.get('number') or '',
+        'airline': airline.get('name') or 'Unknown',
+        'airline_iata': airline.get('iata') or '',
+        'aircraft': aircraft.get('iata') or 'Unknown',
+        'registration': aircraft.get('registration') or '',
+        'origin': dep_iata,
+        'origin_name': dep.get('airport') or '',
+        'destination': arr_iata,
+        'destination_name': arr.get('airport') or '',
+        'lat': lat,
+        'lng': lng,
+        'altitude': altitude_ft,
+        'speed': speed_kts,
+        'heading': heading,
+        'status': _map_status(api_status),
+        'flight_date': raw.get('flight_date') or '',
+        'departure_scheduled': dep.get('scheduled') or '',
+        'arrival_scheduled': arr.get('scheduled') or '',
+        'departure_delay': dep.get('delay'),
+        'arrival_delay': arr.get('delay'),
+        'terminal': dep.get('terminal') or '',
+        'gate': dep.get('gate') or '',
+        'is_ground': is_ground,
+        'live_tracking': live.get('latitude') is not None,
+    }
+
+
+def _fetch_live_flights():
+    api_key, base_url, cache_ttl = _get_config()
+    now = time.time()
+
+    if _cache['flights'] and (now - _cache['last_fetch']) < cache_ttl:
+        return _cache['flights'], _cache['stale'], _cache['error']
+
+    try:
+        url = f"{base_url}/flights"
+        params = {
+            'access_key': api_key,
+            'flight_status': 'active',
+            'limit': 100,
+        }
+        resp = requests.get(url, params=params, timeout=15)
+        resp.raise_for_status()
+        data = resp.json()
+
+        if 'error' in data:
+            err_msg = data['error'].get('message', 'Unknown API error')
+            print(f"[AviationStack] API error: {err_msg}")
+            _cache['stale'] = True
+            _cache['error'] = err_msg
+            return _cache['flights'], True, err_msg
+
+        raw_flights = data.get('data') or []
+        transformed = [_transform_flight(f, i) for i, f in enumerate(raw_flights)]
+
+        _cache['flights'] = transformed
+        _cache['last_fetch'] = now
+        _cache['stale'] = False
+        _cache['error'] = None
+
+        print(f"[AviationStack] Fetched {len(transformed)} live flights")
+        return transformed, False, None
+
+    except requests.RequestException as e:
+        print(f"[AviationStack] Network error: {e}")
+        _cache['stale'] = True
+        _cache['error'] = str(e)
+        return _cache['flights'], True, str(e)
+
+
+def get_cached_flights():
+    flights, stale, error = _fetch_live_flights()
+    return flights
 
 
 @flights_bp.route('/api/flights')
 def get_flights():
-    _update_flights()
-    return jsonify({
-        'flights': _flights,
-        'count': len(_flights),
-        'airports': {code: info for code, info in AIRPORTS.items()}
-    })
+    flights, stale, error = _fetch_live_flights()
+
+    airports_in_use = set()
+    for f in flights:
+        if f['origin']:
+            airports_in_use.add(f['origin'])
+        if f['destination']:
+            airports_in_use.add(f['destination'])
+
+    active_airports = {}
+    for code in airports_in_use:
+        if code in AIRPORTS:
+            active_airports[code] = AIRPORTS[code]
+        else:
+            active_airports[code] = {'name': code, 'lat': 0, 'lng': 0}
+
+    response = {
+        'flights': flights,
+        'count': len(flights),
+        'airports': active_airports,
+        'source': 'AviationStack Real-Time API',
+        'cache_age_seconds': round(time.time() - _cache['last_fetch']) if _cache['last_fetch'] else None,
+    }
+
+    if stale:
+        response['stale'] = True
+        response['warning'] = error or 'Serving cached data'
+
+    return jsonify(response)
 
 
 @flights_bp.route('/api/flights/stats')
 def get_flight_stats():
+    flights, _, _ = _fetch_live_flights()
+
     stats = {
-        'total': len(_flights),
-        'enroute': len([f for f in _flights if f['status'] == 'enroute']),
-        'landing': len([f for f in _flights if f['status'] == 'landing']),
-        'holding': len([f for f in _flights if f['status'] == 'holding']),
-        'diverted': len([f for f in _flights if f['status'] == 'diverted']),
-        'takeoff': len([f for f in _flights if f['status'] == 'takeoff']),
+        'total': len(flights),
+        'enroute': len([f for f in flights if f['status'] == 'enroute']),
+        'landed': len([f for f in flights if f['status'] == 'landed']),
+        'scheduled': len([f for f in flights if f['status'] == 'scheduled']),
+        'cancelled': len([f for f in flights if f['status'] == 'cancelled']),
+        'diverted': len([f for f in flights if f['status'] == 'diverted']),
+        'incident': len([f for f in flights if f['status'] == 'incident']),
+        'with_live_tracking': len([f for f in flights if f.get('live_tracking')]),
+        'source': 'AviationStack Real-Time API',
     }
     return jsonify(stats)

@@ -1,0 +1,6 @@
+Algorithm: Dynamic Fine-Mesh Grid A* with Great Circle Physics
+Grid: 950 nodes
+GC dist: 3547.4 NM, safety: 100%
+Opt dist: 3547.4 NM, safety: 95.3%
+WP: 2, priority: balanced
+Recommendation: Great Circle route is already efficient and clear.

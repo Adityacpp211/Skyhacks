@@ -1,0 +1,131 @@
+﻿TUMKUR AERO MODEL PIPELINE v2.1
+============================================================
+ Model Registry initialised at: C:\tumkur\backend\saved_models\registry
+    congestion: No retraining triggers fired
+    health: No retraining triggers fired
+
+============================================================
+CONGESTION MODEL ù Stacked Ensemble (RF + GBR + Ridge -> Meta-GBR)
+============================================================
+
+ Generating 15000 training samples (22 features)...
+   Train set: 12730 | Holdout set: 2246
+   Features (22): ['hour', 'hour_sin', 'hour_cos', 'day_of_week', 'traffic_count', 'traffic_density', 'weather_severity', 'runway_count', 'capacity_pct', 'recent_disruptions', 'is_hub', 'geopolitical_risk', 'wind_speed', 'visibility', 'speed_variance', 'heading_entropy', 'altitude_layer_saturation', 'arrival_vs_departure_ratio', 'trend_5m', 'trend_15m', 'rolling_severity_15m', 'peak_severity_1h']
+   Target: severity (0.0 - 5.0)
+   Severity distribution:
+     Mean: 2.57
+     Std:  1.51
+     Min:  0.00
+     Max:  5.00
+
+ Training stacked ensemble...
+   Base layer: RF(200 trees, depth=16) + GBR(300 est, depth=6) + Ridge
+   Meta layer: GBR(50 est, depth=4)
+   Training time: 84.9s
+
+ Ensemble Evaluation Metrics:
+   Ensemble R2:  0.9841
+   Ensemble MAE: 0.1429
+   Residual Std: 0.1925
+   CV R2 Mean:   0.9794 +/- 0.0006
+
+ Base Model Metrics:
+   rf       R2=0.9797  MAE=0.1600
+   gbr      R2=0.9841  MAE=0.1437
+   ridge    R2=0.9632  MAE=0.2235
+
+ Feature Importances (RF):
+   capacity_pct                     0.8187 ########################################
+   rolling_severity_15m             0.0613 ###
+   traffic_count                    0.0326 #
+   traffic_density                  0.0214 #
+   recent_disruptions               0.0195 
+   weather_severity                 0.0193 
+   speed_variance                   0.0064 
+   geopolitical_risk                0.0034 
+   heading_entropy                  0.0024 
+   runway_count                     0.0021 
+   altitude_layer_saturation        0.0018 
+   visibility                       0.0017 
+   trend_15m                        0.0017 
+   trend_5m                         0.0016 
+   wind_speed                       0.0012 
+   peak_severity_1h                 0.0012 
+   arrival_vs_departure_ratio       0.0011 
+   hour                             0.0006 
+   hour_sin                         0.0006 
+   hour_cos                         0.0006 
+   day_of_week                      0.0005 
+   is_hub                           0.0002 
+
+ Registering model...
+    Registered congestion v1.1.0 (candidate) [fingerprint: 9e02f558ef24dcfc]
+
+ Running validation gates...
+    Validation congestion v1.1.0:  PASSED
+    Archived congestion v1.0.0
+python : Traceback 
+(most recent call 
+last):
+At line:1 char:1
++ python train.py 2>&1 
+| Out-File -FilePath 
+train_output.txt 
+-Encoding  ...
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo     
+         : 
+NotSpecified: (Tra    
+ceback (most recent ca 
+   ll last)::String) 
+[],     RemoteException
+    + 
+FullyQualifiedErrorI   
+ d : NativeCommandError
+ 
+  File "C:\tumkur\backe
+nd\train.py", line 
+260, in <module>
+    cong_predictor, 
+cong_metrics = train_co
+ngestion_model(registry
+)
+                       
+            ~~~~~~~~~~~
+~~~~~~~~~~~^^^^^^^^^^
+  File "C:\tumkur\backe
+nd\train.py", line 76, 
+in 
+train_congestion_model
+    registry.promote('c
+ongestion', version, 
+stage='production')
+    ~~~~~~~~~~~~~~~~^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^
+  File "C:\tumkur\backe
+nd\models\model_registr
+y.py", line 363, in 
+promote
+    print(f"    
+Promoted {model_name} 
+v{version} \u2192 
+{stage}")
+    ~~~~~^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^
+  File "C:\Python314\Li
+b\encodings\cp1252.py",
+ line 19, in encode
+    return codecs.charm
+ap_encode(input,self.er
+rors,encoding_table)[0]
+           ~~~~~~~~~~~~
+~~~~~~~~~^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 
+'charmap' codec can't 
+encode character 
+'\u2192' in position 
+31: character maps to 
+<undefined>

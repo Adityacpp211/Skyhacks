@@ -1,5 +1,4 @@
-"""Airspace intelligence and risk assessment API route."""
-
+﻿
 from flask import Blueprint, jsonify
 
 airspace_bp = Blueprint('airspace', __name__)
@@ -41,16 +40,13 @@ NOTAMS = [
      'severity': 'info', 'description': 'Blizzard conditions. De-icing required.', 'active': True},
 ]
 
-
 def _compute_risk_score(zone):
-    """Compute composite risk score for a restricted zone."""
     base = zone['severity'] * 15
     if zone['type'] == 'conflict':
         base += 20
     elif zone['type'] == 'temporary':
         base += 10
     return min(100, base)
-
 
 @airspace_bp.route('/api/airspace/risks')
 def get_airspace_risks():

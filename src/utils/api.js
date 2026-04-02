@@ -3,7 +3,7 @@
  * Backend runs on http://localhost:5000
  */
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'http://127.0.0.1:500/api';
 
 async function fetchJSON(url, options = {}) {
     try {

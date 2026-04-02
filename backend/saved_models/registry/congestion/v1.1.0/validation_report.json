@@ -1,0 +1,43 @@
+{
+  "model_name": "congestion",
+  "version": "1.1.0",
+  "passed": true,
+  "checks": [
+    {
+      "gate": "min_r2",
+      "passed": true,
+      "value": 0.9841,
+      "threshold": 0.5
+    },
+    {
+      "gate": "max_mae",
+      "passed": true,
+      "value": 0.1429,
+      "threshold": 1.2
+    },
+    {
+      "gate": "min_train_samples",
+      "passed": true,
+      "value": 10184,
+      "threshold": 1000
+    },
+    {
+      "gate": "max_degradation_vs_production",
+      "passed": true,
+      "value": -0.21,
+      "threshold": 15,
+      "production_r2": 0.982
+    },
+    {
+      "gate": "holdout_validation",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "holdout_r2": 0.9842,
+        "holdout_mae": 0.1394,
+        "holdout_n": 2246
+      }
+    }
+  ],
+  "validated_at": "2026-04-02T00:18:27.162166"
+}

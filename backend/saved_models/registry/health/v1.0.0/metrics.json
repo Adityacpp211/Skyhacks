@@ -1,0 +1,67 @@
+{
+  "risk_model": {
+    "r2_score": 0.9864,
+    "cv_r2_mean": 0.9838,
+    "cv_r2_std": 0.0012,
+    "mae": 3.0634
+  },
+  "fault_model": {
+    "accuracy": 0.951,
+    "classification_report": {
+      "None": {
+        "precision": 0.9305555555555556,
+        "recall": 0.9757281553398058,
+        "f1-score": 0.95260663507109,
+        "support": 206.0
+      },
+      "Engine": {
+        "precision": 0.9759450171821306,
+        "recall": 0.9498327759197325,
+        "f1-score": 0.9627118644067797,
+        "support": 299.0
+      },
+      "Hydraulics": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 2.0
+      },
+      "Electrical": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 3.0
+      },
+      "accuracy": 0.9509803921568627,
+      "macro avg": {
+        "precision": 0.4766251431844215,
+        "recall": 0.4813902328148846,
+        "f1-score": 0.47882962486946745,
+        "support": 510.0
+      },
+      "weighted avg": {
+        "precision": 0.9480431462390225,
+        "recall": 0.9509803921568627,
+        "f1-score": 0.9491917927103366,
+        "support": 510.0
+      }
+    }
+  },
+  "train_samples": 2040,
+  "test_samples": 510,
+  "feature_importances": {
+    "total_flight_hours": 0.2278,
+    "aircraft_age_years": 0.6831,
+    "days_since_maintenance": 0.0377,
+    "engine_temp_celsius": 0.0077,
+    "engine_vibration_mm_s": 0.0172,
+    "oil_pressure_psi": 0.006,
+    "n1_speed_pct": 0.0006,
+    "hydraulic_pressure_psi": 0.0029,
+    "hydraulic_fluid_pct": 0.0108,
+    "electrical_voltage": 0.0004,
+    "electrical_load_pct": 0.0007,
+    "is_long_haul": 0.0012,
+    "is_hot_climate": 0.004
+  }
+}

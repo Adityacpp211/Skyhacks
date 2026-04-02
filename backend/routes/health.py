@@ -1,4 +1,3 @@
-"""Aircraft health prediction API route — uses trained ML model."""
 
 import random
 from flask import Blueprint, jsonify
@@ -55,14 +54,11 @@ FLEET = [
      'is_long_haul': 1, 'is_hot_climate': 0},
 ]
 
-
 def set_predictor(predictor):
     global _predictor
     _predictor = predictor
 
-
 def _add_sensor_telemetry(aircraft):
-    """Add simulated real-time sensor readings to aircraft data."""
     age = aircraft['aircraft_age_years']
     hours = aircraft['total_flight_hours']
     is_hot = aircraft['is_hot_climate']
@@ -79,24 +75,20 @@ def _add_sensor_telemetry(aircraft):
         'electrical_load_pct': round(max(30, min(95, 60 + aircraft['is_long_haul'] * 10 + random.gauss(0, 8))), 1),
     }
 
-
 @health_bp.route('/api/health')
 def get_fleet_health():
     if _predictor is None or not _predictor.is_trained:
         return jsonify({'error': 'Model not loaded'}), 503
     
-    # Add sensor telemetry and predict
     fleet_with_sensors = [_add_sensor_telemetry(a) for a in FLEET]
     predictions = _predictor.predict_fleet(fleet_with_sensors)
     
-    # Fleet summary
     total = len(predictions)
     avg_health = sum(p['overall_health'] for p in predictions) / total
     healthy = sum(1 for p in predictions if p['overall_health'] >= 90)
     caution = sum(1 for p in predictions if 75 <= p['overall_health'] < 90)
     warning = sum(1 for p in predictions if p['overall_health'] < 75)
     
-    # Add sensor data to predictions for display
     for pred, sensors in zip(predictions, fleet_with_sensors):
         pred['sensor_data'] = {
             'engine_temp': sensors['engine_temp_celsius'],
@@ -124,10 +116,9 @@ def get_fleet_health():
         }
     })
 
-
 @health_bp.route('/api/health/<registration>')
 def get_aircraft_health(registration):
-    if _predictor is None:
+    if _predictor is None or not _predictor.is_trained:
         return jsonify({'error': 'Model not loaded'}), 503
     
     aircraft = next((a for a in FLEET if a['registration'] == registration), None)

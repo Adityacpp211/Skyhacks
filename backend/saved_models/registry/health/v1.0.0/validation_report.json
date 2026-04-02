@@ -1,0 +1,42 @@
+{
+  "model_name": "health",
+  "version": "1.0.0",
+  "passed": true,
+  "checks": [
+    {
+      "gate": "min_r2",
+      "passed": true,
+      "value": 0.9864,
+      "threshold": 0.5
+    },
+    {
+      "gate": "max_mae",
+      "passed": true,
+      "value": 3.0634,
+      "threshold": 12.0
+    },
+    {
+      "gate": "min_train_samples",
+      "passed": true,
+      "value": 2040,
+      "threshold": 500
+    },
+    {
+      "gate": "min_fault_accuracy",
+      "passed": true,
+      "value": 0.951,
+      "threshold": 0.55
+    },
+    {
+      "gate": "holdout_validation",
+      "passed": true,
+      "details": {
+        "passed": true,
+        "holdout_r2": 0.987,
+        "holdout_mae": 2.9573,
+        "holdout_n": 450
+      }
+    }
+  ],
+  "validated_at": "2026-04-02T00:07:25.926476"
+}
